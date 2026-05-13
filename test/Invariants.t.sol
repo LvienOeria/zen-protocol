@@ -14,7 +14,7 @@ contract Invariants is Test {
     uint256 constant INITIAL = 1_000_000_000 ether;
 
     address alice = makeAddr("a");
-    address bob   = makeAddr("b");
+    address bob = makeAddr("b");
     address carol = makeAddr("c");
 
     function setUp() public {

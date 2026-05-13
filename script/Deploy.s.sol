@@ -34,12 +34,7 @@ contract DeployScript is Script {
 
         // 4. Deploy engine
         bytes32 keyHash = bytes32(uint256(0x1234)); // mock keyHash
-        engine = new BurnSplitEngine(
-            address(token),
-            address(vrfMock),
-            keyHash,
-            subId
-        );
+        engine = new BurnSplitEngine(address(token), address(vrfMock), keyHash, subId);
         console.log("BurnSplitEngine:", address(engine));
 
         // 5. Add engine as VRF consumer

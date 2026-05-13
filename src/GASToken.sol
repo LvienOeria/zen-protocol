@@ -13,21 +13,18 @@ interface IFeeCallback {
 /// @notice GAS token — embedded protocol fee on every non-exempt transfer.
 ///         Fee = clamp(amount * 0.05%, 0.01 GAS, maxFee).
 contract GASToken is ERC20, ERC20Permit, Ownable2Step {
-    uint256 public constant MIN_FEE = 0.01 ether;       // 0.01 GAS floor
+    uint256 public constant MIN_FEE = 0.01 ether; // 0.01 GAS floor
     uint256 public constant MAX_FEE_DEFAULT = 10 ether; // 10 GAS ceiling
-    uint256 public constant FEE_BPS = 5;                 // 0.05%
+    uint256 public constant FEE_BPS = 5; // 0.05%
     uint256 public constant BPS_DENOMINATOR = 10_000;
 
     uint256 public maxFee;
     address public feeReceiver;
-    uint256 public minReceive = 0.5 ether;               // 0.5 GAS dust floor
+    uint256 public minReceive = 0.5 ether; // 0.5 GAS dust floor
 
     mapping(address => bool) public feeExempt;
 
-    event FeeDeducted(
-        address indexed from, address indexed to,
-        uint256 amount, uint256 fee, uint256 net
-    );
+    event FeeDeducted(address indexed from, address indexed to, uint256 amount, uint256 fee, uint256 net);
     event FeeExemptionSet(address indexed account, bool exempt);
     event FeeReceiverSet(address indexed receiver);
     event MaxFeeUpdated(uint256 oldMax, uint256 newMax);
@@ -37,11 +34,7 @@ contract GASToken is ERC20, ERC20Permit, Ownable2Step {
     error DustReceive(address to, uint256 net, uint256 minReceive);
     error InvalidFeeReceiver();
 
-    constructor()
-        ERC20("GAS", "GAS")
-        ERC20Permit("GAS")
-        Ownable(msg.sender)
-    {
+    constructor() ERC20("GAS", "GAS") ERC20Permit("GAS") Ownable(msg.sender) {
         _mint(msg.sender, 1_000_000_000 ether); // 1B total supply
         maxFee = MAX_FEE_DEFAULT;
     }

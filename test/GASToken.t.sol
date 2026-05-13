@@ -9,7 +9,7 @@ contract GASTokenTest is Test {
     GASToken public token;
 
     address public alice = makeAddr("alice");
-    address public bob   = makeAddr("bob");
+    address public bob = makeAddr("bob");
     address public carol = makeAddr("carol");
     address public feeRecipient = makeAddr("feeRecipient");
 
@@ -21,10 +21,7 @@ contract GASTokenTest is Test {
     // Bob receives: 1_000 - 0.5 = 999.5 ether
     uint256 constant BOB_INIT = 999.5 ether;
 
-    event FeeDeducted(
-        address indexed from, address indexed to,
-        uint256 amount, uint256 fee, uint256 net
-    );
+    event FeeDeducted(address indexed from, address indexed to, uint256 amount, uint256 fee, uint256 net);
     event FeeExemptionSet(address indexed account, bool exempt);
     event FeeReceiverSet(address indexed receiver);
 
@@ -234,9 +231,7 @@ contract GASTokenTest is Test {
     function test_DustProtection_RevertsBelowMin() public {
         // Send 0.2 GAS → 0.19 net < 0.5 minReceive → revert
         vm.prank(alice);
-        vm.expectRevert(
-            abi.encodeWithSelector(GASToken.DustReceive.selector, carol, 0.19 ether, token.minReceive())
-        );
+        vm.expectRevert(abi.encodeWithSelector(GASToken.DustReceive.selector, carol, 0.19 ether, token.minReceive()));
         token.transfer(carol, 0.2 ether);
     }
 
@@ -269,9 +264,7 @@ contract GASTokenTest is Test {
     function test_Revert_TransferTooSmall() public {
         uint256 amount = 0.005 ether;
         vm.prank(alice);
-        vm.expectRevert(
-            abi.encodeWithSelector(GASToken.TransferTooSmall.selector, amount, token.MIN_FEE())
-        );
+        vm.expectRevert(abi.encodeWithSelector(GASToken.TransferTooSmall.selector, amount, token.MIN_FEE()));
         token.transfer(carol, amount);
     }
 

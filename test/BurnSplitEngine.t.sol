@@ -41,12 +41,7 @@ contract BurnSplitEngineTest is Test {
         vrfCoordinator.fundSubscription(subId, 1_000 ether);
 
         // 4. Deploy engine
-        engine = new BurnSplitEngine(
-            address(token),
-            address(vrfCoordinator),
-            KEY_HASH,
-            subId
-        );
+        engine = new BurnSplitEngine(address(token), address(vrfCoordinator), KEY_HASH, subId);
 
         // 5. Add engine as VRF consumer
         vrfCoordinator.addConsumer(subId, address(engine));
@@ -186,9 +181,7 @@ contract BurnSplitEngineTest is Test {
     // ── Distribution trigger ──
 
     function test_TriggerDistribution_TooEarly() public {
-        vm.expectRevert(
-            abi.encodeWithSelector(BurnSplitEngine.DistributionTooEarly.selector, block.timestamp + 86400)
-        );
+        vm.expectRevert(abi.encodeWithSelector(BurnSplitEngine.DistributionTooEarly.selector, block.timestamp + 86400));
         engine.triggerDistribution();
     }
 
@@ -268,8 +261,7 @@ contract BurnSplitEngineTest is Test {
         uint256 carolAfter = engine.pendingRewards(carol);
 
         // At least one of them should have increased pending rewards
-        bool someoneWon = (aliceAfter > alicePendingBefore)
-            || (bobAfter > engine.pendingRewards(bob))
+        bool someoneWon = (aliceAfter > alicePendingBefore) || (bobAfter > engine.pendingRewards(bob))
             || (carolAfter > engine.pendingRewards(carol));
         assertTrue(someoneWon, "someone should have won the lottery");
     }

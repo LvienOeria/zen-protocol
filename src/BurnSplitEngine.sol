@@ -19,8 +19,8 @@ contract BurnSplitEngine is VRFConsumerBaseV2Plus, Pausable, ReentrancyGuard, IF
     GASToken public immutable token;
 
     // ── Burn / pool ratios ──
-    uint256 public constant BURN_RATIO = 40;       // 40% burned
-    uint256 public constant POOL_RATIO = 60;        // 60% pooled
+    uint256 public constant BURN_RATIO = 40; // 40% burned
+    uint256 public constant POOL_RATIO = 60; // 60% pooled
     uint256 public constant PROPORTIONAL_RATIO = 90; // 90% of pool → proportional
     uint256 public constant RATIO_DENOMINATOR = 100;
 
@@ -45,7 +45,7 @@ contract BurnSplitEngine is VRFConsumerBaseV2Plus, Pausable, ReentrancyGuard, IF
     // ── Holder tracking ──
     address[] public holderList;
     mapping(address => uint256) public holderIndex; // 1-indexed; 0 = not in list
-    mapping(address => uint256) public holderSince;  // timestamp of last receive
+    mapping(address => uint256) public holderSince; // timestamp of last receive
 
     // ── Rewards ──
     mapping(address => uint256) public pendingRewards;
@@ -85,12 +85,9 @@ contract BurnSplitEngine is VRFConsumerBaseV2Plus, Pausable, ReentrancyGuard, IF
     error NoLotteryWinner();
     error InvalidVRFCoordinator();
 
-    constructor(
-        address _token,
-        address _vrfCoordinator,
-        bytes32 _keyHash,
-        uint256 _subId
-    ) VRFConsumerBaseV2Plus(_vrfCoordinator) {
+    constructor(address _token, address _vrfCoordinator, bytes32 _keyHash, uint256 _subId)
+        VRFConsumerBaseV2Plus(_vrfCoordinator)
+    {
         if (_token == address(0) || _vrfCoordinator == address(0)) revert InvalidVRFCoordinator();
         token = GASToken(_token);
         keyHash = _keyHash;
@@ -113,9 +110,16 @@ contract BurnSplitEngine is VRFConsumerBaseV2Plus, Pausable, ReentrancyGuard, IF
     function onFeeDeducted(
         address from,
         address to,
-        uint256 /*amount*/,
+        uint256,
+        /*amount*/
         uint256 fee
-    ) external override onlyToken nonReentrant whenNotPaused {
+    )
+        external
+        override
+        onlyToken
+        nonReentrant
+        whenNotPaused
+    {
         // 1. Split: 40% burn, 60% pool
         uint256 burnAmount = fee * BURN_RATIO / RATIO_DENOMINATOR;
         uint256 poolAmount = fee - burnAmount;
@@ -260,25 +264,16 @@ contract BurnSplitEngine is VRFConsumerBaseV2Plus, Pausable, ReentrancyGuard, IF
                 requestConfirmations: REQUEST_CONFIRMATIONS,
                 callbackGasLimit: callbackGasLimit,
                 numWords: 1,
-                extraArgs: VRFV2PlusClient._argsToBytes(
-                    VRFV2PlusClient.ExtraArgsV1({nativePayment: false})
-                )
+                extraArgs: VRFV2PlusClient._argsToBytes(VRFV2PlusClient.ExtraArgsV1({nativePayment: false}))
             })
         );
 
-        vrfRequests[requestId] = VRFRequest({
-            active: true,
-            lotteryAmount: lottoAmount,
-            totalWeight: totalWeight
-        });
+        vrfRequests[requestId] = VRFRequest({active: true, lotteryAmount: lottoAmount, totalWeight: totalWeight});
     }
 
     // ── VRF callback ──
 
-    function fulfillRandomWords(
-        uint256 requestId,
-        uint256[] calldata randomWords
-    ) internal override {
+    function fulfillRandomWords(uint256 requestId, uint256[] calldata randomWords) internal override {
         VRFRequest memory req = vrfRequests[requestId];
         if (!req.active) revert NoVRFRequest();
 
