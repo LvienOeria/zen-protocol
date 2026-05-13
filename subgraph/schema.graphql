@@ -1,0 +1,66 @@
+type Transfer @entity(immutable: true) {
+  id: Bytes!
+  from: Account!
+  to: Account!
+  amount: BigInt!
+  block: BigInt!
+  timestamp: BigInt!
+}
+
+type FeeDeducted @entity(immutable: true) {
+  id: Bytes!
+  from: Account!
+  to: Account!
+  amount: BigInt!
+  fee: BigInt!
+  net: BigInt!
+  block: BigInt!
+  timestamp: BigInt!
+}
+
+type Burn @entity(immutable: true) {
+  id: Bytes!
+  amount: BigInt!
+  totalBurned: BigInt!
+  block: BigInt!
+  timestamp: BigInt!
+}
+
+type Distribution @entity(immutable: true) {
+  id: Bytes!
+  cycle: BigInt!
+  proportionalPool: BigInt!
+  lotteryPool: BigInt!
+  totalWeight: BigInt!
+  block: BigInt!
+  timestamp: BigInt!
+}
+
+type RewardClaim @entity(immutable: true) {
+  id: Bytes!
+  account: Account!
+  amount: BigInt!
+  block: BigInt!
+  timestamp: BigInt!
+}
+
+type Account @entity {
+  id: Bytes!
+  totalReceived: BigInt!
+  totalSent: BigInt!
+  totalFeesPaid: BigInt!
+  totalRewardsClaimed: BigInt!
+  transfers: [Transfer!]! @derivedFrom(field: "from")
+  feeDeductions: [FeeDeducted!]! @derivedFrom(field: "from")
+  claims: [RewardClaim!]! @derivedFrom(field: "account")
+}
+
+type ProtocolState @entity {
+  id: ID!
+  totalSupply: BigInt!
+  totalBurned: BigInt!
+  totalFeesCollected: BigInt!
+  totalRewardsDistributed: BigInt!
+  currentCycle: BigInt!
+  holderCount: BigInt!
+}

@@ -1,0 +1,60 @@
+specVersion: 1.0.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: GASToken
+    network: arbitrum-one
+    source:
+      address: "{{GASTOKEN_ADDRESS}}"
+      abi: GASToken
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Transfer
+        - FeeDeducted
+        - Account
+        - ProtocolState
+      abis:
+        - name: GASToken
+          file: ../out/GASToken.sol/GASToken.json
+      eventHandlers:
+        - event: Transfer(indexed address,indexed address,uint256)
+          handler: handleTransfer
+        - event: FeeDeducted(indexed address,indexed address,uint256,uint256,uint256)
+          handler: handleFeeDeducted
+      file: ./src/mapping.ts
+
+  - kind: ethereum
+    name: BurnSplitEngine
+    network: arbitrum-one
+    source:
+      address: "{{ENGINE_ADDRESS}}"
+      abi: BurnSplitEngine
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Burn
+        - Distribution
+        - RewardClaim
+        - Account
+        - ProtocolState
+      abis:
+        - name: BurnSplitEngine
+          file: ../out/BurnSplitEngine.sol/BurnSplitEngine.json
+      eventHandlers:
+        - event: Burned(uint256,uint256)
+          handler: handleBurned
+        - event: DistributionTriggered(uint256,uint256,uint256,uint256)
+          handler: handleDistributionTriggered
+        - event: RewardsClaimed(indexed address,uint256)
+          handler: handleRewardsClaimed
+      file: ./src/mapping.ts
