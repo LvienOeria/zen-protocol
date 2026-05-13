@@ -36,6 +36,9 @@ frontend/out/
 .DS_Store
 Thumbs.db
 
+# Coverage
+lcov.info
+
 # Sensitive
 *.pem
 *.key
